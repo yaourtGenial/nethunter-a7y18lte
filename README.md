@@ -8,7 +8,7 @@ Un kernel [Kali NetHunter](https://www.kali.org/docs/nethunter/) compilé de zé
 
 Transformer un vieux téléphone en plateforme de test d'intrusion mobile : attaques HID (BadUSB), passerelle réseau USB, et audit Wi-Fi avec une carte externe.
 
-## Ce que j'ai activé
+## Options activées
 
 | Fonction | Détail |
 |---|---|
@@ -23,12 +23,12 @@ Le Wi-Fi interne du téléphone (Samsung SCSC) ne gère ni le mode moniteur ni l
 
 ## Les difficultés
 
-Le kernel d'origine se compilait avec GCC 4.9. Je l'ai compilé avec **GCC 15.2**, nativement en arm64 sous Kali WSL2 sur un PC Windows ARM : pas d'émulation x86, pas de chaîne de compilation croisée. Quatre correctifs ont été nécessaires, tous appliqués par un script idempotent :
+Le kernel d'origine se compilait avec GCC 4.9. Compilation avec **GCC 15.2**, nativement en arm64 sous Kali WSL2 sur un PC Windows ARM : pas d'émulation x86, pas de chaîne de compilation croisée. Quatre correctifs ont été nécessaires, tous appliqués par un script idempotent :
 
 1. **WireGuard neutralisé** : le dossier `net/wireguard/` est vide dans le dépôt source, et le build tentait de le télécharger à chaque `make`.
 2. **`-Werror` retiré** de sept Makefiles de pilotes : GCC 15 lève des avertissements que GCC 4.9 ne connaissait pas.
 3. **Bug dans `f_hid.c`** : `hidg_disable()` utilisait un membre de structure inexistant (`read_spinlock` au lieu de `spinlock`). Ce code n'avait jamais été compilé dans cet arbre, puisque l'option HID était désactivée.
-4. **Rétroportage du pilote RTL8812AU** : il appelait `cfg80211_connect_bss()`, qui n'existe qu'à partir de Linux 4.7. J'ai réécrit les deux appels avec l'API antérieure `cfg80211_connect_result()`.
+4. **Rétroportage du pilote RTL8812AU** : il appelait `cfg80211_connect_bss()`, qui n'existe qu'à partir de Linux 4.7. Les deux appels ont été réécrits avec l'API antérieure `cfg80211_connect_result()`.
 
 ## Reproductibilité
 
